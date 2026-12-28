@@ -76,7 +76,7 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 @media (max-height: 550px) { .hero { height: auto; min-height: calc(100svh - 82px); padding: 24px 20px 40px; } }
 
 /* sections 3 + 4: shared background; About fills the artwork's white card (top 46% of the image), Offer flows below */
-.bloom { container-type: inline-size; background: linear-gradient(transparent 62cqw, #fde3e3 78cqw, #fde3e3) no-repeat, #fde3e3 url('/images/pink-bloom-bg.png') top / 100% auto no-repeat; color: #4b1924; overflow: hidden; }
+.bloom { container-type: inline-size; background: linear-gradient(transparent 62cqw, #fde3e3 78cqw, #fde3e3) no-repeat, #fde3e3 url('/images/pink-bloom-bg.webp') top / 100% auto no-repeat; color: #4b1924; overflow: hidden; }
 .bloom h2 { font: 400 4cqw/1.1 Georgia, serif; margin: 0 0 2cqw; }
 .bloom p { font-size: max(12px, 1.15cqw); line-height: 1.8; color: #75535a; margin: 0 0 1.2cqw; }
 .bloom-button { background: #4b1924; color: #fff4e8; padding: 13px 30px; font-size: 13px; }
@@ -106,10 +106,10 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 .bloom-thumb { flex: 1; min-width: 0; padding: 0; background: none; border: 2px solid transparent; border-radius: 10px; overflow: hidden; }
 .bloom-thumb[aria-pressed="true"] { border-color: #8d1638; }
 .bloom-thumb img { display: block; width: 100%; aspect-ratio: 1.5; object-fit: cover; }
-.bloom-step { flex-shrink: 0; width: 30px; height: 30px; padding: 0; border-radius: 50%; background: #fff4f4; border: 1px solid #d99aa8; color: #8d1638; }
+.bloom-step { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; padding: 0; border-radius: 50%; background: #fff4f4; border: 1px solid #d99aa8; color: #8d1638; }
 @media (min-width: 851px) and (max-width: 1100px) { .bloom-about > p:nth-of-type(2) { display: none; } }
 @media (max-width: 850px) {
-  .bloom { background: linear-gradient(transparent 150vw, #fde3e3 188vw, #fde3e3) no-repeat, #fde3e3 url('/images/pink-bloom-bg.png') left top / 240vw auto no-repeat; padding: 95vw 0 48px; }
+  .bloom { background: linear-gradient(transparent 150vw, #fde3e3 188vw, #fde3e3) no-repeat, #fde3e3 url('/images/pink-bloom-bg.webp') left top / 240vw auto no-repeat; padding: 95vw 0 48px; }
   .bloom-about { height: auto; margin: 0 8%; }
   .bloom-points { grid-template-columns: 1fr; gap: 14px; margin: 6px 0 20px; }
   .bloom-points strong { font-size: 15px; }
@@ -122,13 +122,11 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
   .bloom-gallery { grid-row: 2; }
 }
 
-/* One-time reveal (App.tsx adds .is-shown): photos unroll top to bottom, quotes fade down. */
-.details-photo img { clip-path: inset(0 0 100% 0); transition: clip-path 1.6s ease-in-out; }
-.details-photo.is-shown img { clip-path: inset(0); }
-.details-photo-center img { transition-delay: .35s; }
+/* Scroll reveal (App.tsx sets --p from 0 to 1): photos unroll top to bottom, quotes appear letter by letter. */
+.details-photo img { clip-path: inset(0 0 calc((1 - var(--p, 0)) * 100%) 0); transition: clip-path .3s ease-out; }
 .details-note .line { display: block; }
-.details-note .line > span { display: inline-block; opacity: 0; transform: translateY(-.5em); transition: opacity .5s ease calc(var(--i) * .14s), transform .5s ease calc(var(--i) * .14s); }
-.details-note.is-shown .line > span { opacity: 1; transform: none; }
+.details-note .word { display: inline-block; }
+.details-note .word > span { opacity: clamp(0, var(--p, 0) * var(--n, 0) - var(--i), 1); }
 
 /* section 5: portfolio. The top --band continues the Offer section's pink, so the heading and main photo sit across the edge.
    Columns: faded peek, two photos, gap, main photo, gap, faded peek. */
@@ -149,19 +147,26 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 .portfolio-thumb-1 { grid-column: 2; }
 .portfolio-thumb-2 { grid-column: 3; }
 .portfolio-card { position: relative; align-self: start; grid-area: 1 / 4 / 4 / 5; margin: 24px 0 0; box-shadow: 0 20px 45px #4b192440; }
-.portfolio-card > img { display: block; width: 100%; height: clamp(520px, 92svh, 880px); object-fit: cover; }
+.portfolio-card > .fade { width: 100%; height: clamp(520px, 92svh, 880px); object-fit: cover; }
 .portfolio-steps { position: absolute; bottom: 22px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
 .portfolio-steps button { width: 36px; height: 36px; background: #fffaf7e6; color: #4b1924; font-size: 24px; line-height: 1; }
+.portfolio-nav { display: none; }
+.portfolio-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.portfolio-strip button { padding: 2px; background: none; border: 2px solid transparent; border-radius: 6px; }
+.portfolio-strip button[aria-pressed="true"] { border-color: #8d1638; }
+.portfolio-strip img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.portfolio-count { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 12px; font: 16px Georgia, serif; color: #4b1924; }
+.portfolio-count button { padding: 6px 10px; background: none; color: #4b1924; font-size: 22px; }
 @media (max-width: 850px) {
-  .portfolio { --band: 96px; grid-template-columns: 1fr 1fr; grid-template-rows: var(--band) auto auto auto; column-gap: 12px; padding: 0 8% 48px; }
-  .portfolio h2 { grid-area: 1 / 1 / 2 / -1; }
-  .portfolio-card { grid-area: 2 / 1 / 3 / -1; margin: 0; }
-  .portfolio-text { grid-area: 3 / 1 / 4 / -1; }
-  .portfolio-peek { display: none; }
-  .portfolio-card > img { height: auto; aspect-ratio: 4 / 5; }
-  .portfolio-thumb { grid-row: 4; margin: 0; }
-  .portfolio-thumb-1 { grid-column: 1; }
-  .portfolio-thumb-2 { grid-column: 2; }
+  .portfolio { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 32px 8%; background: linear-gradient(#fde3e3 55%, #fffaf7 55%); }
+  .portfolio h2 { grid-area: auto; margin: 0 0 12px; }
+  .portfolio-text { grid-area: auto; padding: 0; }
+  .portfolio p { font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+  .portfolio p:first-child { font-size: 18px; }
+  .portfolio-card { grid-area: auto; margin: 6px 0 0; }
+  .portfolio-card > .fade { height: auto; aspect-ratio: 1; }
+  .portfolio-peek, .portfolio-thumb, .portfolio-steps { display: none; }
+  .portfolio-nav { display: block; }
 }
 
 
@@ -170,7 +175,7 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 .contact-social svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px; color: #fff; }
 
 /* footer */
-.footer { background: linear-gradient(to right, #37101a calc(100% - 800px), #37101a00 calc(100% - 250px)), #37101a url('/images/footer-bg.png') right bottom / auto 100% no-repeat; color: #fbeae6; padding: 48px max(170px, 7%) 24px 7%; }
+.footer { background: linear-gradient(to right, #37101a calc(100% - 800px), #37101a00 calc(100% - 250px)), #37101a url('/images/footer-bg.webp') right bottom / auto 100% no-repeat; color: #fbeae6; padding: 48px max(170px, 7%) 24px 7%; }
 .footer-columns { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 1.5fr; width: min(100%, 1200px); margin: 0 auto; }
 .footer-columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 0 32px; font-size: 14px; }
 .footer-columns > * + * { border-left: 1px solid #d99aa855; }
@@ -192,7 +197,8 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
   .footer-columns > * + * { border-left: 0; }
   .footer { background-image: none; padding-right: 7%; }
 }
-@media (max-width: 540px) { .footer-columns { grid-template-columns: 1fr; } }
+/* phones: Quick Links left, Our Services right; logo and contact take the full width */
+@media (max-width: 540px) { .footer-columns > :first-child, .footer-columns > :last-child { grid-column: 1 / -1; } }
 
 
 /* full-width footer */
@@ -204,7 +210,7 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 
 
 /* section 7: contact */
-.contact { background: #cb8090 url('/images/contact-bg.png') top center / cover no-repeat; color: #32101a; padding: clamp(24px, 4svh, 48px) 0; }
+.contact { background: #cb8090 url('/images/contact-bg.webp') top center / cover no-repeat; color: #32101a; padding: clamp(24px, 4svh, 48px) 0; }
 .contact header { text-align: center; color: #fff6f4; margin-bottom: clamp(56px, 11svh, 120px); }
 .contact-eyebrow { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; }
 .contact h2 { margin: 4px 0; font: italic 700 clamp(40px, 5vw, 72px)/1.1 Georgia, serif; }
@@ -257,7 +263,16 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 .voices-who { display: grid; grid-template-columns: 42px 1fr; column-gap: 12px; align-items: center; line-height: 1.4; }
 .voices-who img { grid-row: span 2; width: 42px; height: 42px; border-radius: 50%; }
 .voices-who small { color: #8f6b65; }
-@media (max-width: 850px) { .voices header { margin-top: 24px; } .voices ul { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 850px) { .voices header { margin-top: 24px; } }
+.voices-steps { display: none; justify-content: center; gap: 14px; margin-top: 20px; }
+/* phones and tablets: one review at a time; App.tsx moves --review on a timer and from the buttons */
+@media (max-width: 850px) {
+  .voices { overflow: hidden; }
+  .voices ul { display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* all stacked in one cell; the one wrapping to the other side jumps there unseen (inline transition: none) */
+  .voices li { grid-area: 1 / 1; transform: translateX(calc(var(--offset) * (100% + 40px))); transition: transform .5s ease; }
+  .voices-steps { display: flex; }
+}
 
 /* swaying curtain, laid exactly over the same spot of the .bloom background (image is 1414px wide) */
 .bloom { position: relative; }
@@ -269,10 +284,12 @@ h1 em { color: #f090a7; font-size: .91em; font-weight: 400; }
 html { scroll-behavior: smooth; }
 #about-heading, #offer-heading, #portfolio-heading { scroll-margin-top: 40px; }
 
-/* gallery photos slide and fade in each time they change (img is re-keyed) */
-@keyframes slide-in { from { opacity: 0; transform: translateX(40px); } }
-.slide-in { animation: slide-in .8s ease both; }
-@media (prefers-reduced-motion: reduce) { .slide-in { animation: none; } }
+/* gallery photos crossfade: the new one fades and settles in on top, the old one waits underneath */
+.fade { display: block; position: relative; overflow: hidden; }
+.fade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 0s 1.2s, transform 0s 1.2s; }
+.fade img.is-on { z-index: 1; opacity: 1; transform: none; transition: opacity 1.2s ease, transform 1.8s ease-out; }
+.portfolio-thumb .fade { width: 100%; aspect-ratio: 1; }
+.portfolio-peek .fade { position: absolute; inset: 0; }
 
 /* fixed header; the hero keeps its old spacing through matching padding */
 .site-header { position: fixed; top: 0; left: 0; right: 0; transition: transform .35s, background-color .35s; }
@@ -315,3 +332,50 @@ html { scroll-behavior: smooth; }
 .main-nav > a:hover .roll > span { animation: letter-drop .35s ease both; }
 @keyframes letter-drop { from { transform: translateY(-110%); } }
 @media (prefers-reduced-motion: reduce) { .main-nav > a:hover .roll > span { animation: none; } }
+
+/* phones (portrait) */
+@media (max-width: 540px) {
+  /* About: curtain and vase on top, text below */
+  .bloom-curtain { width: calc(100% * 320 / 941); }
+  .bloom-points { display: none; }
+  .bloom { background: linear-gradient(transparent 150vw, #fde3e3 176vw, #fde3e3) no-repeat, #fde3e3 url('/images/mobile-bloom.jpg') top / 100% auto no-repeat; padding-top: 0; }
+  /* heading and intro sit on the white panel painted in the image (from 34% across, 63vw tall) */
+  .bloom-card { height: 63vw; margin: 0 -8vw 7vw; padding: 4vw 3vw 0 41vw; display: flex; flex-direction: column; }
+  .bloom .bloom-card h2 { font-size: 6.5vw; margin: 0 0 2vw; }
+  .bloom .bloom-card p { font-size: 2.9vw; line-height: 1.5; margin: 0 0 2vw; }
+
+  .contact { background: #fbd6e2 url('/images/mobile-contact.jpg') top / 100% auto no-repeat; }
+  .footer { background: #360a16 url('/images/mobile-footer.jpg') right bottom / cover no-repeat; }
+
+  .main-nav > a { font-size: 15px; padding: 12px 0; }
+  .contact input, .contact select, .contact textarea { font-size: 16px; }
+}
+
+/* portfolio zoom: the section sticks while the overlay grows from the main photo to the whole screen (sized from App.tsx) */
+.portfolio-stick { position: sticky; top: 0; }
+.portfolio-full { position: absolute; z-index: 5; visibility: hidden; }
+.portfolio-full > .fade { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) { .portfolio-stick { min-height: 100svh; background: #fffaf7; } }
+
+/* phones: name beside "Wedding Planner", location beside the phone numbers */
+@media (max-width: 540px) {
+  .contact-about { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; }
+  .contact-about .contact-script { font-size: 34px; margin: 0; }
+  .contact-about h3 { font-size: 18px; margin: 0; }
+  .contact-card .contact-about address { grid-column: 1 / -1; grid-template-columns: 16px max-content 16px minmax(0, 1fr); gap: 14px 8px; margin-top: 20px; font-size: 12px; }
+  .contact-card address svg { width: 16px; height: 16px; }
+  address > :nth-child(3) { grid-area: 2 / 1; }
+  address > :nth-child(4) { grid-area: 2 / 2 / 3 / -1; }
+  address > :nth-child(5) { grid-area: 1 / 3; }
+  address > :nth-child(6) { grid-area: 1 / 4; }
+}
+
+/* phones: phone + email on one line, date + event type on the next */
+@media (max-width: 540px) {
+  .contact-card form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+  .contact-card form > :nth-child(1), .contact-card form > :nth-child(6), .contact-card form > button { grid-column: 1 / -1; }
+  .contact-card label { padding: 0 8px; gap: 6px; }
+  .contact-card label svg { width: 17px; height: 17px; }
+  .contact-card input::placeholder, .contact-card select { font-size: 13px; }
+  .contact-card input[type="date"] { font-size: 13px; }
+}

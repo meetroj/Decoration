@@ -1,13 +1,13 @@
-import { Fragment, useEffect, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import Curtain from './Curtain'
 
 const services = ['Weddings & Receptions', 'Haldi & Mehndi', 'Birthdays & Anniversaries', 'Baby Showers', 'Corporate & Annual Events']
 const photos = [
-  { src: '/images/garden-mandap.png', title: 'A garden celebration', caption: 'Soft florals, warm light, and a little magic.' },
-  { src: '/images/rose-arch.png', title: 'Romance in full bloom', caption: 'An entrance made for your forever moment.' },
-  { src: '/images/floral-pavilion.png', title: 'An evening of elegance', caption: 'Cascading flowers beneath a golden chandelier.' },
+  { src: '/images/garden-mandap.webp', title: 'A garden celebration', caption: 'Soft florals, warm light, and a little magic.' },
+  { src: '/images/rose-arch.webp', title: 'Romance in full bloom', caption: 'An entrance made for your forever moment.' },
+  { src: '/images/floral-pavilion.webp', title: 'An evening of elegance', caption: 'Cascading flowers beneath a golden chandelier.' },
 ]
-const offerPhotos = ['/images/floral-pavilion.png', '/images/garden-mandap.png', '/images/rose-arch.png', '/images/burgundy-aisle.png']
+const offerPhotos = ['/images/floral-pavilion.webp', '/images/garden-mandap.webp', '/images/rose-arch.webp', '/images/burgundy-aisle.webp']
 const offerIcons = [
   'M9 9a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm6 0a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM9 9 7 5l2-2 2 2-2 4',
   'M12 4c-3 3-3 9 0 13 3-4 3-10 0-13ZM4 8c0 6 3 9 8 9-1-5-4-8-8-9Zm16 0c0 6-3 9-8 9 1-5 4-8 8-9ZM3 16c3 5 15 5 18 0',
@@ -22,6 +22,7 @@ const voices = services.slice(0, 3).map((occasion) => ({
   name: 'Client name',
   quote: `Sample review. Your client’s own words about their ${occasion.toLowerCase()} decor will appear here.`,
 }))
+const workPhotos = photos.map((photo) => photo.src)
 // The photo arch: one list per column, each item is [photo number, crop position].
 const arch = [
   [[0, 'left'], [1, 'top']], [[2, 'top'], [0, 'center'], [1, 'right']], [[1, 'center']], [[2, 'center']],
@@ -39,6 +40,7 @@ const icons = {
   user: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-9 16-9 16 0',
   date: 'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4',
   event: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
+  budget: 'M6 4h12M6 9h12M9 4c7 0 7 10 0 10H6l8 7',
   guests: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a2.500 2.500 0 1 0 0-5M3 19c0-7 12-7 12 0m2-5c3 0 4 2 4 5',
   chat: 'M4 5h16v12H9l-5 4zM8 11h.1m3.900 0h.1m3.900 0h.1',
 }
@@ -50,14 +52,23 @@ function Social() {
     {/* Instagram and Facebook have no page address yet: turn these spans into links once known. */}
     <span role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.500" /><path d="M16.500 7.500v.100" /></svg></span>
     <span role="img" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 21v-8h3l.5-3h-3.500V8c0-1 .5-2 2-2h1.500V3.500h-2.500c-2.500 0-4 1.500-4 4V10H8v3h2.500v8" /></svg></span>
-    <a href="https://wa.me/919827616622" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4A8.500 8.500 0 1 1 8 18.800L4 20Z" /><path d="M9 8c-1 3 4 8 7 7l.5-1.500-2.500-1-1 1c-1.500-.5-2.500-1.500-3-3l1-1-1-2.500L9 8Z" /></svg></a>
+    <a href="https://wa.me/919406879532" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4A8.500 8.500 0 1 1 8 18.800L4 20Z" /><path d="M9 8c-1 3 4 8 7 7l.5-1.500-2.500-1-1 1c-1.500-.5-2.500-1.500-3-3l1-1-1-2.500L9 8Z" /></svg></a>
     </div>
   )
 }
-// Each word gets its own number so CSS can bring them in one after another.
-function Words({ lines }: { lines: string[] }) {
+// Each letter gets its own number so CSS can bring them in one after another.
+// Words stay wrapped together; screen readers get the plain sentence instead of single letters.
+function Letters({ lines }: { lines: string[] }) {
   let count = 0
-  return lines.map((line) => <span className="line" key={line}>{line.split(' ').map((word) => <Fragment key={count}><span style={{ '--i': count++ } as CSSProperties}>{word}</span> </Fragment>)}</span>)
+  return <>
+    <span className="sr-only">{lines.join(' ')}</span>
+    <span aria-hidden="true">{lines.map((line) => <span className="line" key={line}>{line.split(' ').map((word) => <Fragment key={count}><span className="word">{[...word].map((letter) => <span key={count} style={{ '--i': count++ } as CSSProperties}>{letter}</span>)}</span> </Fragment>)}</span>)}</span>
+  </>
+}
+
+// All photos stay stacked; the active one fades in over the previous, so there is never a blank frame.
+function Fade({ srcs, active, alt = '', className = '' }: { srcs: string[]; active: number; alt?: string; className?: string }) {
+  return <span className={`fade ${className}`}>{srcs.map((src, index) => <img key={src} className={index === active ? 'is-on' : undefined} src={src} alt={index === active ? alt : ''} loading="lazy" />)}</span>
 }
 
 function App() {
@@ -67,10 +78,14 @@ function App() {
   const stepShot = (step: number) => setShot((shot + step + offerPhotos.length) % offerPhotos.length)
   const [work, setWork] = useState(0)
   const stepWork = (step: number) => setWork((work + step + photos.length) % photos.length)
+  const [[review, reviewStep], setReview] = useState([0, 1])
+  const stepReview = (step: number) => setReview([(review + step + voices.length) % voices.length, step])
+  useEffect(() => { const timer = setTimeout(() => setReview([(review + 1) % voices.length, 1]), 4000); return () => clearTimeout(timer) }, [review])
   const [event, setEvent] = useState('')
   // Auto-advance both galleries. Depending on the index restarts the wait after a manual click.
   useEffect(() => { const timer = setTimeout(() => setShot((shot + 1) % offerPhotos.length), 3500); return () => clearTimeout(timer) }, [shot])
-  useEffect(() => { const timer = setTimeout(() => setWork((work + 1) % photos.length), 4000); return () => clearTimeout(timer) }, [work])
+  const [zooming, setZooming] = useState(false) // portfolio photo is growing or full screen: hold it still
+  useEffect(() => { if (zooming) return; const timer = setTimeout(() => setWork((work + 1) % photos.length), 4000); return () => clearTimeout(timer) }, [work, zooming])
   // Header: see-through at the top, hidden while scrolling down, solid when scrolling back up.
   const [header, setHeader] = useState<'' | 'is-hidden' | 'is-stuck'>('')
   useEffect(() => {
@@ -85,15 +100,60 @@ function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  // Collage cards and quotes reveal once, when scrolled into view.
+  // Collage cards and quotes follow the scroll: --p goes 0 to 1 as each moves up the screen.
+  // It never goes back down, so each reveals only once.
   useEffect(() => {
-    const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return
-      entry.target.classList.add('is-shown')
-      watcher.unobserve(entry.target)
-    }), { rootMargin: '0px 0px -12% 0px' })
-    document.querySelectorAll('.details-photo, .details-note').forEach((element) => watcher.observe(element))
-    return () => watcher.disconnect()
+    const parts = [...document.querySelectorAll<HTMLElement>('.details-photo, .details-note')]
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const seen = parts.map(() => 0)
+    parts.forEach((part) => part.style.setProperty('--n', String(part.querySelectorAll('.word > span').length)))
+    const reveal = () => parts.forEach((part, i) => {
+      const p = still ? 1 : Math.min(1, (innerHeight * .9 - part.getBoundingClientRect().top) / (innerHeight * .6))
+      if (p <= seen[i]) return
+      seen[i] = p
+      part.style.setProperty('--p', String(p))
+    })
+    reveal()
+    window.addEventListener('scroll', reveal, { passive: true })
+    window.addEventListener('resize', reveal)
+    return () => { window.removeEventListener('scroll', reveal); window.removeEventListener('resize', reveal) }
+  }, [])
+  // Portfolio pins to the screen and scrolling grows the main photo to full screen.
+  const pin = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const root = pin.current!
+    const [stick, full] = [root.firstElementChild as HTMLElement, root.querySelector<HTMLElement>('.portfolio-full')!]
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    let top = 0, frame = 0, inset = [0, 0, 0, 0]
+    // Scrolling only changes clip-path and opacity (no re-layout); sizes are measured when they actually change.
+    const draw = () => {
+      frame = 0
+      // 0 when the section sticks, 1 after one more screen of scrolling; the last half screen holds the full photo.
+      const grow = motion.matches ? Math.min(1, (top - root.getBoundingClientRect().top) / window.innerHeight) : 0
+      setZooming(grow > 0 && root.getBoundingClientRect().bottom > window.innerHeight) // false again once scrolled past
+      full.style.visibility = grow > 0 ? 'visible' : 'hidden'
+      if (grow <= 0) return
+      full.style.opacity = `${Math.min(1, grow * 6)}`
+      full.style.clipPath = `inset(${inset.map((edge) => `${edge * (1 - grow)}px`).join(' ')})`
+    }
+    const measure = () => {
+      if (!motion.matches) { root.style.height = stick.style.top = ''; draw(); return }
+      const screen = window.innerHeight
+      top = Math.min(0, screen - stick.offsetHeight)
+      stick.style.top = `${top}px`
+      root.style.height = `${stick.offsetHeight + screen * 1.5}px`
+      Object.assign(full.style, { top: `${-top}px`, left: '0', width: '100%', height: `${screen}px` })
+      const box = stick.getBoundingClientRect()
+      const card = stick.querySelector('.portfolio-card')!.getBoundingClientRect()
+      inset = [card.top - box.top + top, box.right - card.right, screen - (card.bottom - box.top + top), card.left - box.left]
+      draw()
+    }
+    const onScroll = () => { frame ||= requestAnimationFrame(draw) }
+    const sizes = new ResizeObserver(measure)
+    sizes.observe(stick)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => { sizes.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', measure) }
   }, [])
   const closeMenu = () => setMenuOpen(false)
 
@@ -101,10 +161,10 @@ function App() {
     <>
     <div className="site-shell">
       <div className="hero-scene">
-      <div className="hero-background" aria-hidden="true"><img src="/images/burgundy-aisle.png" alt="" fetchPriority="high" /></div>
+      <div className="hero-background" aria-hidden="true"><picture><source media="(max-width: 540px)" srcSet="/images/mobile-hero.jpg" /><img src="/images/burgundy-aisle.webp" alt="" fetchPriority="high" /></picture></div>
       <header className={`site-header ${menuOpen ? 'is-stuck' : header}`}>
         <a className="brand" href="#top" aria-label="Choudhary Flower Decorator home">
-          <img className="brand-monogram" src="/images/floral-monogram.png" alt="" />
+          <img className="brand-monogram" src="/images/floral-monogram.webp" alt="" />
           <span className="brand-wordmark"><span className="brand-name">CHOUDHARY</span><span className="brand-subtitle">FLOWER DECORATOR</span></span>
         </a>
         <button className="mobile-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? '✕' : '☰'}</button>
@@ -116,7 +176,7 @@ function App() {
           <a href="#contact" onClick={closeMenu} aria-label="Contact"><Roll text="Contact" /></a>
         </nav>
         <div className="header-actions">
-          <a className="phone-link" href="tel:+919827616622"><Phone /> <span>+91 98276 16622</span></a>
+          <a className="phone-link" href="tel:+919406879532"><Phone /> <span>+91 94068 79532</span></a>
           <a className="button primary header-plan" href="#contact">Plan Your Event <Arrow /></a>
         </div>
       </header>
@@ -141,26 +201,28 @@ function App() {
           <p>Thoughtful floral styling for celebrations & beyond</p>
         </div>
         <div className="details-collage">
-          <p className="details-note details-note-intro"><Words lines={['Deeply romantic', 'celebrations where', 'every detail is a true', 'embodiment of you.']} /></p>
+          <p className="details-note details-note-intro"><Letters lines={['Deeply romantic', 'celebrations where', 'every detail is a true', 'embodiment of you.']} /></p>
           <figure className="details-photo details-photo-left">
-            <img src="/images/garden-mandap.png" alt="A garden wedding setting filled with flowers" loading="lazy" />
+            <img src="/images/garden-mandap.webp" alt="A garden wedding setting filled with flowers" loading="lazy" />
           </figure>
           <figure className="details-photo details-photo-center">
-            <img src="/images/rose-arch.png" alt="A romantic arch of roses for a wedding celebration" loading="lazy" />
+            <img src="/images/rose-arch.webp" alt="A romantic arch of roses for a wedding celebration" loading="lazy" />
           </figure>
           <figure className="details-photo details-photo-right">
-            <img src="/images/floral-pavilion.png" alt="An elegant floral pavilion with a golden chandelier" loading="lazy" />
+            <img src="/images/floral-pavilion.webp" alt="An elegant floral pavilion with a golden chandelier" loading="lazy" />
           </figure>
-          <p className="details-note details-note-outro"><Words lines={['And each', 'moment unravels', 'with grace and', 'beauty.']} /></p>
+          <p className="details-note details-note-outro"><Letters lines={['And each', 'moment unravels', 'with grace and', 'beauty.']} /></p>
         </div>
       </section>
 
       <div className="bloom">
         <Curtain />
         <section className="bloom-about" aria-labelledby="about-heading">
-          <h2 id="about-heading">About us</h2>
-          <p>Choudhary Flower Decorator brings celebrations to life with thoughtful floral styling, from intimate family gatherings to grand weddings.</p>
-          <p>Tell us what you’re dreaming of. We take care of the flowers, draping and details, so you can simply enjoy your day.</p>
+          <div className="bloom-card">
+            <h2 id="about-heading">About us</h2>
+            <p>Choudhary Flower Decorator brings celebrations to life with thoughtful floral styling, from intimate family gatherings to grand weddings.</p>
+            <p>Tell us what you’re dreaming of. We take care of the flowers, draping and details, so you can simply enjoy your day.</p>
+          </div>
           <ul className="bloom-points">
             <li><strong>Made around you</strong><span>Themes and colours chosen to suit your family and your venue.</span></li>
             <li><strong>Flowers & draping</strong><span>Mandaps, stages, entrances and aisles styled as one look.</span></li>
@@ -180,33 +242,46 @@ function App() {
             </div>
           </div>
           <div className="bloom-gallery">
-            <img key={shot} className="bloom-shot slide-in" src={offerPhotos[shot]} alt={`Floral decor, view ${shot + 1}`} loading="lazy" />
+            <Fade className="bloom-shot" srcs={offerPhotos} active={shot} alt={`Floral decor, view ${shot + 1}`} />
             <div className="bloom-thumbs">
-              <button className="bloom-step" aria-label="Previous photo" onClick={() => stepShot(-1)}>←</button>
+              <button className="bloom-step" aria-label="Previous photo" onClick={() => stepShot(-1)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg></button>
               {offerPhotos.map((src, index) => <button key={src} className="bloom-thumb" aria-label={`Show photo ${index + 1}`} aria-pressed={shot === index} onClick={() => setShot(index)}><img src={src} alt="" loading="lazy" /></button>)}
-              <button className="bloom-step" aria-label="Next photo" onClick={() => stepShot(1)}>→</button>
+              <button className="bloom-step" aria-label="Next photo" onClick={() => stepShot(1)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
             </div>
           </div>
         </section>
       </div>
 
+      <div className="portfolio-pin" ref={pin}>
+      <div className="portfolio-stick">
       <section className="portfolio" aria-labelledby="portfolio-heading">
         <h2 id="portfolio-heading">Portfolio</h2>
         <div className="portfolio-text">
           <p>A look at the settings we love to create: flower-laden mandaps, romantic arches and candlelit aisles.</p>
           <p>Every celebration gets its own colours, blooms and draping, chosen to suit your family and your venue.</p>
         </div>
-        <button className="portfolio-peek portfolio-peek-prev" aria-label="Previous portfolio photo" onClick={() => stepWork(-1)}><img key={work} className="slide-in" src={photos[work].src} alt="" /></button>
-        {[1, 2].map((step) => { const index = (work + step) % photos.length; return <button key={step} className={`portfolio-thumb portfolio-thumb-${step}`} aria-label={`Show ${photos[index].title}`} onClick={() => setWork(index)}><img key={index} className="slide-in" src={photos[index].src} alt="" /></button> })}
+        <button className="portfolio-peek portfolio-peek-prev" aria-label="Previous portfolio photo" onClick={() => stepWork(-1)}><Fade srcs={workPhotos} active={work} /></button>
+        {[1, 2].map((step) => { const index = (work + step) % photos.length; return <button key={step} className={`portfolio-thumb portfolio-thumb-${step}`} aria-label={`Show ${photos[index].title}`} onClick={() => setWork(index)}><Fade srcs={workPhotos} active={index} /></button> })}
         <figure className="portfolio-card">
-          <img key={work} className="slide-in" src={photos[work].src} alt={photos[work].title} />
+          <Fade srcs={workPhotos} active={work} alt={photos[work].title} />
           <div className="portfolio-steps">
             <button aria-label="Previous portfolio photo" onClick={() => stepWork(-1)}>‹</button>
             <button aria-label="Next portfolio photo" onClick={() => stepWork(1)}>›</button>
           </div>
         </figure>
-        <button className="portfolio-peek portfolio-peek-next" aria-label="Next portfolio photo" onClick={() => stepWork(1)}><img key={work} className="slide-in" src={photos[(work + 1) % photos.length].src} alt="" /></button>
+        <div className="portfolio-nav">
+          <div className="portfolio-strip">{photos.map((photo, index) => <button key={photo.src} aria-label={`Show ${photo.title}`} aria-pressed={index === work} onClick={() => setWork(index)}><img src={photo.src} alt="" loading="lazy" /></button>)}</div>
+          <div className="portfolio-count">
+            <button aria-label="Previous portfolio photo" onClick={() => stepWork(-1)}>←</button>
+            <span>{String(work + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</span>
+            <button aria-label="Next portfolio photo" onClick={() => stepWork(1)}>→</button>
+          </div>
+        </div>
+        <button className="portfolio-peek portfolio-peek-next" aria-label="Next portfolio photo" onClick={() => stepWork(1)}><Fade srcs={workPhotos} active={(work + 1) % photos.length} /></button>
       </section>
+      <div className="portfolio-full" aria-hidden="true"><Fade srcs={workPhotos} active={work} /></div>
+      </div>
+      </div>
 
       <section className="voices" aria-labelledby="voices-heading">
         <div className="voices-arch" aria-hidden="true">
@@ -217,12 +292,16 @@ function App() {
           <h2 id="voices-heading">Words from our celebrations<span>weddings, haldi and more</span></h2>
         </header>
         <ul>
-          {voices.map((voice, index) => <li key={voice.occasion}>
+          {voices.map((voice, index) => { const offset = (index - review + voices.length + 1) % voices.length - 1; return <li key={voice.occasion} style={{ '--offset': offset, transition: offset === reviewStep ? 'none' : undefined } as CSSProperties}>
             <div className="voices-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
             <p>“{voice.quote}”</p>
             <div className="voices-who"><img src={`/images/avatar-${index + 1}.svg`} alt="" /><strong>{voice.name}</strong><small>{voice.occasion}</small></div>
-          </li>)}
+          </li> })}
         </ul>
+        <div className="voices-steps">
+          <button type="button" className="bloom-step" onClick={() => stepReview(-1)} aria-label="Previous review">‹</button>
+          <button type="button" className="bloom-step" onClick={() => stepReview(1)} aria-label="Next review">›</button>
+        </div>
       </section>
 
       <section id="contact" className="contact" aria-labelledby="contact-heading">
@@ -237,23 +316,23 @@ function App() {
             <h3>Choudhary<br />Flower Decorator</h3>
             <address>
               <Icon name="phone" />
-              <p><a href="tel:+919827616622">+91 98276 16622</a><br /><a href="tel:+919407138325">+91 94071 38325</a></p>
+              <p><a href="tel:+919406879532">+91 94068 79532</a></p>
               <Icon name="mail" />
               <p><a href="mailto:info@choudharyflowerdecorator.in">info@choudharyflowerdecorator.in</a></p>
               <Icon name="pin" />
-              <p>48, Chhota Sarafa, Indore,<br />Madhya Pradesh</p>
+              <p>Malharganj, Indore,<br />Madhya Pradesh</p>
             </address>
           </div>
           <div>
             <h3 id="enquiry-heading">Write to <em>Us</em></h3>
             <p>Share your event details and continue on WhatsApp to send them to our team.</p>
-            <form aria-labelledby="enquiry-heading" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); const message = [`Hello Choudhary Flower Decorator! I'm ${data.get('name')}.`, `Phone: ${data.get('phone')}`, `Email: ${data.get('email')}`, `Event: ${data.get('event')}`, data.get('date') && `Date: ${data.get('date')}`, data.get('guests') && `Guests: ${data.get('guests')}`, data.get('message')].filter(Boolean).join('\n'); window.open(`https://wa.me/919827616622?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }}>
+            <form aria-labelledby="enquiry-heading" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); const message = [`Hello Choudhary Flower Decorator! I'm ${data.get('name')}.`, `Phone: ${data.get('phone')}`, `Email: ${data.get('email')}`, `Event: ${data.get('event')}`, data.get('date') && `Date: ${data.get('date')}`, data.get('budget') && `Budget: ₹${data.get('budget')}`, data.get('message')].filter(Boolean).join('\n'); window.open(`https://wa.me/919406879532?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }}>
               <label><Icon name="user" /><input name="name" aria-label="Full name" placeholder="Full Name *" required autoComplete="name" /></label>
-              <label><Icon name="phone" /><input name="phone" type="tel" aria-label="Phone number" placeholder="Phone Number *" required autoComplete="tel" pattern="[0-9+ \-]{10,16}" title="Enter a valid phone number" /></label>
+              <label><Icon name="phone" /><input name="phone" type="tel" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9+ -]/g, '') }} aria-label="Phone number" placeholder="Phone Number *" required autoComplete="tel" pattern="[0-9+ \-]{10,16}" title="Enter a valid phone number" /></label>
               <label><Icon name="mail" /><input name="email" type="email" aria-label="Email address" placeholder="Email Address *" required autoComplete="email" /></label>
               <label><Icon name="date" /><input name="date" type="date" aria-label="Event date" /></label>
               <label><Icon name="event" /><select name="event" aria-label="Event type" required value={event} onChange={(e) => setEvent(e.target.value)}><option value="" disabled>Event Type *</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
-              <label><Icon name="guests" /><input name="guests" type="number" min="1" aria-label="Number of guests" placeholder="No. of Guests (Approx.)" /></label>
+              <label><Icon name="budget" /><input name="budget" inputMode="numeric" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '') }} aria-label="Approximate budget in rupees" placeholder="Budget ₹ (Approx.)" /></label>
               <label className="contact-wide"><Icon name="chat" /><textarea name="message" aria-label="Your message or requirements" placeholder="Your Message / Requirements *" rows={3} required /></label>
               <button className="button" type="submit">Send Enquiry <span aria-hidden="true">↗</span></button>
             </form>
@@ -264,7 +343,7 @@ function App() {
       <footer className="footer">
         <div className="footer-columns">
           <a className="footer-brand" href="#top" aria-label="Choudhary Flower Decorator home">
-            <img src="/images/floral-monogram.png" alt="" loading="lazy" />
+            <img src="/images/floral-monogram.webp" alt="" loading="lazy" />
             <span>CHOUDHARY</span><small>FLOWER DECORATOR</small>
           </a>
           <nav aria-label="Footer">
@@ -281,8 +360,8 @@ function App() {
           </div>
           <div>
             <h3>Get in Touch</h3>
-            <a href="tel:+919827616622"><Phone /> +91 98276 16622</a>
-            <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg><span>48, Chhota Sarafa, Indore,<br />Madhya Pradesh</span></p>
+            <a href="tel:+919406879532"><Phone /> +91 94068 79532</a>
+            <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg><span>Malharganj, Indore,<br />Madhya Pradesh</span></p>
             <Social />
           </div>
         </div>
