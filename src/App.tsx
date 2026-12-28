@@ -9,11 +9,11 @@ const photos = [
 ]
 const offerPhotos = ['/images/floral-pavilion.webp', '/images/garden-mandap.webp', '/images/rose-arch.webp', '/images/burgundy-aisle.webp']
 const offerIcons = [
-  'M9 9a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm6 0a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM9 9 7 5l2-2 2 2-2 4',
-  'M12 4c-3 3-3 9 0 13 3-4 3-10 0-13ZM4 8c0 6 3 9 8 9-1-5-4-8-8-9Zm16 0c0 6-3 9-8 9 1-5 4-8 8-9ZM3 16c3 5 15 5 18 0',
-  'M4 21h16M5 21v-7h14v7M7 14v-4h10v4M12 10V6m0-3v1M5 17q3.500 2 7 0t7 0',
-  'M2 4h3l3 10h10a9 9 0 0 0 2-7H12v7M9 14l-1 2h11M9 19v.100M18 19v.100',
-  'M12 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM5 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM7 20c0-8 10-8 10 0H7ZM2 19c0-5 3-6 5-4m15 4c0-5-3-6-5-4',
+  'M8.5 9a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm7 0a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM6 5l2.5-3L11 5 8.5 9Z',
+  'M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15M13 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+  'M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16c1.3 0 1.3 1.5 2.7 1.5S8 16 9.3 16 10.7 17.5 12 17.5s1.3-1.5 2.7-1.5 1.3 1.5 2.6 1.5S18.7 16 20 16M2 21h20M7 8v3m5-3v3m5-3v3M7 4v.5m5-.5v.5m5-.5v.5',
+  'M9 12h.01M15 12h.01M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5S14.6 8 13.5 8c-.8 0-1.5-.4-1.5-1',
+  'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm4 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 13h20M12 12v2',
 ]
 
 // Placeholders only: replace name and quote with real client feedback before publishing.
@@ -69,6 +69,24 @@ function Letters({ lines }: { lines: string[] }) {
 // All photos stay stacked; the active one fades in over the previous, so there is never a blank frame.
 function Fade({ srcs, active, alt = '', className = '' }: { srcs: string[]; active: number; alt?: string; className?: string }) {
   return <span className={`fade ${className}`}>{srcs.map((src, index) => <img key={src} className={index === active ? 'is-on' : undefined} src={src} alt={index === active ? alt : ''} loading="lazy" />)}</span>
+}
+
+// A styled dropdown built on <details> and radio buttons, so "required", keyboard use and FormData still work.
+function EventSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const box = useRef<HTMLDetailsElement>(null)
+  const close = () => { box.current!.open = false; box.current!.querySelector('summary')!.focus() }
+  useEffect(() => {
+    const outside = (e: PointerEvent) => { if (!box.current!.contains(e.target as Node)) box.current!.open = false }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [])
+  return <details className="contact-select" ref={box} onKeyDown={(e) => { if (e.key === 'Escape' || (e.key === 'Enter' && e.target instanceof HTMLInputElement)) { e.preventDefault(); close() } }} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
+    <summary><Icon name="event" /><span>{value || 'Event Type *'}</span></summary>
+    <div role="radiogroup" aria-label="Event type">
+      {/* e.detail is 0 for arrow keys, so the list stays open while moving through it */}
+      {services.map((service) => <label key={service} onClick={(e) => { if (e.detail) close() }}><input type="radio" name="event" value={service} required checked={value === service} onChange={() => onChange(service)} onInvalid={() => { box.current!.open = true }} />{service}</label>)}
+    </div>
+  </details>
 }
 
 function App() {
@@ -326,12 +344,11 @@ function App() {
           <div>
             <h3 id="enquiry-heading">Write to <em>Us</em></h3>
             <p>Share your event details and continue on WhatsApp to send them to our team.</p>
-            <form aria-labelledby="enquiry-heading" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); const message = [`Hello Choudhary Flower Decorator! I'm ${data.get('name')}.`, `Phone: ${data.get('phone')}`, `Email: ${data.get('email')}`, `Event: ${data.get('event')}`, data.get('date') && `Date: ${data.get('date')}`, data.get('budget') && `Budget: ₹${data.get('budget')}`, data.get('message')].filter(Boolean).join('\n'); window.open(`https://wa.me/919406879532?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }}>
+            <form aria-labelledby="enquiry-heading" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); const message = [`Hello Choudhary Flower Decorator! I'm ${data.get('name')}.`, `Phone: ${data.get('phone')}`, `Event: ${data.get('event')}`, data.get('date') && `Date: ${data.get('date')}`, data.get('budget') && `Budget: ₹${data.get('budget')}`, data.get('message')].filter(Boolean).join('\n'); window.open(`https://wa.me/919406879532?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }}>
               <label><Icon name="user" /><input name="name" aria-label="Full name" placeholder="Full Name *" required autoComplete="name" /></label>
               <label><Icon name="phone" /><input name="phone" type="tel" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9+ -]/g, '') }} aria-label="Phone number" placeholder="Phone Number *" required autoComplete="tel" pattern="[0-9+ \-]{10,16}" title="Enter a valid phone number" /></label>
-              <label><Icon name="mail" /><input name="email" type="email" aria-label="Email address" placeholder="Email Address *" required autoComplete="email" /></label>
               <label><Icon name="date" /><input name="date" type="date" aria-label="Event date" /></label>
-              <label><Icon name="event" /><select name="event" aria-label="Event type" required value={event} onChange={(e) => setEvent(e.target.value)}><option value="" disabled>Event Type *</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
+              <EventSelect value={event} onChange={setEvent} />
               <label><Icon name="budget" /><input name="budget" inputMode="numeric" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '') }} aria-label="Approximate budget in rupees" placeholder="Budget ₹ (Approx.)" /></label>
               <label className="contact-wide"><Icon name="chat" /><textarea name="message" aria-label="Your message or requirements" placeholder="Your Message / Requirements *" rows={3} required /></label>
               <button className="button" type="submit">Send Enquiry <span aria-hidden="true">↗</span></button>

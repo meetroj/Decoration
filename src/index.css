@@ -370,12 +370,35 @@ html { scroll-behavior: smooth; }
   address > :nth-child(6) { grid-area: 1 / 4; }
 }
 
-/* phones: phone + email on one line, date + event type on the next */
+/* phones: date + event type share a line */
 @media (max-width: 540px) {
   .contact-card form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
-  .contact-card form > :nth-child(1), .contact-card form > :nth-child(6), .contact-card form > button { grid-column: 1 / -1; }
+  .contact-card form > :nth-child(1), .contact-card form > :nth-child(2), .contact-card form > button { grid-column: 1 / -1; }
   .contact-card label { padding: 0 8px; gap: 6px; }
   .contact-card label svg { width: 17px; height: 17px; }
-  .contact-card input::placeholder, .contact-card select { font-size: 13px; }
+  .contact-card input::placeholder, .contact-select summary { font-size: 13px; }
   .contact-card input[type="date"] { font-size: 13px; }
+}
+.contact-card form > :nth-child(5) { grid-column: 1 / -1; } /* budget takes the full row */
+
+/* event type dropdown */
+.contact-select { position: relative; min-width: 0; background: #fffafa; border: 1px solid #efccd4; border-radius: 10px; font-size: 13px; }
+.contact-select[open], .contact-select:focus-within { border-color: #b80f4a; outline: 1px solid #b80f4a; }
+.contact-select summary { display: flex; align-items: center; gap: 10px; height: 100%; min-height: 42px; padding: 0 12px; list-style: none; cursor: pointer; }
+.contact-select summary::-webkit-details-marker { display: none; }
+.contact-select summary span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.contact-select summary::after { content: ''; flex-shrink: 0; width: 7px; height: 7px; margin-right: 3px; border: solid #4b1924; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.contact-select[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.contact-select > div { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: max(100%, 240px); overflow: hidden; background: #fffdfd; border: 1px solid #efccd4; border-radius: 10px; box-shadow: 0 16px 32px #4b192430; }
+.contact-card .contact-select label { position: relative; display: block; padding: 11px 16px; border: 0; border-left: 4px solid transparent; border-radius: 0; background: none; outline: 0; font-size: 14px; color: #4b1924; cursor: pointer; }
+.contact-card .contact-select label + label { border-top: 1px solid #f2d8de; }
+.contact-card .contact-select label:is(:hover, :focus-within, :has(:checked)) { background: #fdeaf0; border-left-color: #8d1638; }
+.contact-card .contact-select input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+
+/* phones: the middle four arch columns only, so the photos are large enough to see */
+@media (max-width: 540px) {
+  .voices-arch { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5cqw; }
+  .voices-arch > :nth-child(-n + 2), .voices-arch > :nth-child(n + 7) { display: none; }
+  .voices-arch > :nth-child(3), .voices-arch > :nth-child(6) { margin-top: 8cqw; }
+  .voices-arch > :nth-child(n + 3):nth-child(-n + 6) img { height: 48cqw; border-radius: 3cqw; }
 }
